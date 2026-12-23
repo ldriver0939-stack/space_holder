@@ -79,12 +79,34 @@ fn lists_largest_files_first() {
     let biggest = &result.largest_files[0];
     assert_eq!(biggest.name, "c.dat");
     assert_eq!(biggest.extension, "dat");
+    // Compare canonical paths: on Windows canonicalize expands the temp
+    // directory's short name (RUNNER~1), and the scanner strips the verbatim
+    // prefix, so raw string equality is not portable.
     assert_eq!(
-        biggest.parent_dir,
-        dir.path().join("sub1/deeper").to_string_lossy()
+        Path::new(&biggest.parent_dir).canonicalize().unwrap(),
+        dir.path()
+            .canonicalize()
+            .unwrap()
+            .join("sub1")
+            .join("deeper")
     );
     assert!(PathBuf::from(&biggest.path).exists());
     assert!(biggest.modified_ms.is_some());
+}
+
+#[test]
+fn paths_are_display_friendly() {
+    let dir = TempDir::new().unwrap();
+    sample_tree(dir.path());
+
+    let result = scan(dir.path());
+
+    // Windows canonicalize returns `\\?\C:\...`; users must never see that.
+    assert!(!result.root.path.starts_with(r"\\?\"));
+    for file in &result.largest_files {
+        assert!(!file.path.starts_with(r"\\?\"), "{}", file.path);
+        assert!(!file.parent_dir.starts_with(r"\\?\"), "{}", file.parent_dir);
+    }
 }
 
 #[test]
