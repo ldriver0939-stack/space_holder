@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+.pnp.*
+.yarn/*
+
+# Frontend build output
+dist/
+dist-ssr/
+*.local
+
+# Rust and Tauri
+target/
+apps/desktop/src-tauri/gen/
+
+# Release staging directory used by the release workflow
+release/
+
+# Logs and coverage
+*.log
+npm-debug.log*
+coverage/
+
+# Editors and operating systems
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local environment files
+.env
+.env.*
+!.env.example
