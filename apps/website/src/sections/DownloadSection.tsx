@@ -211,14 +211,21 @@ export function DownloadSection({ release }: DownloadSectionProps) {
 }
 
 function Row({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) {
+  if (mono) {
+    // Installer filenames are longer than a 60% column, so let them use the full
+    // width instead of breaking mid-word.
+    return (
+      <div className="space-y-1">
+        <dt className="text-xs uppercase tracking-wider text-subtle">{label}</dt>
+        <dd className="break-all font-mono text-[11px] leading-relaxed text-content">{value}</dd>
+      </div>
+    );
+  }
+
   return (
     <div className="flex items-start justify-between gap-3">
       <dt className="text-xs uppercase tracking-wider text-subtle">{label}</dt>
-      <dd
-        className={`max-w-[60%] break-words text-right text-xs text-content ${mono ? "font-mono" : ""}`}
-      >
-        {value}
-      </dd>
+      <dd className="max-w-[60%] break-words text-right text-xs text-content">{value}</dd>
     </div>
   );
 }
