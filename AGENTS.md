@@ -43,6 +43,9 @@ npm run tauri -- build --bundles nsis     # Windows installer (Windows host only
   or use `npm run dev:desktop`. WebKit caches `http://localhost:1420` responses (Python's
   `http.server` sends no cache headers), so after rebuilding the frontend either clear
   `~/.cache/com.wheredidmydiskspacego.app` or use the Vite dev server.
+- **`custom-protocol` feature is required for production:** Tauri computes `dev = !custom_protocol`,
+  so a release binary built without it still loads `devUrl`. `tauri build` enables it; plain
+  `cargo build --release` needs `--features custom-protocol`.
 - **Rust:** run `cargo fmt` before committing; CI fails on `cargo fmt --check` and on clippy
   warnings. `ScanError` must stay `Clone` because it is emitted as an event payload.
 - **Symlinks** are never followed and never counted as files or bytes; they are reported through

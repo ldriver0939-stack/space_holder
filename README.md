@@ -170,11 +170,15 @@ the Tauri window because the scanner is a native Rust command.
 Useful Cargo shortcuts (from `apps/desktop/src-tauri`):
 
 ```bash
-cargo build                       # debug build, loads the Vite dev server
-cargo build --release             # release build, embeds apps/desktop/dist
+cargo build                                        # debug build, loads the Vite dev server
+cargo build --release --features custom-protocol   # production build, embeds ../dist
 cargo clippy --all-targets -- -D warnings
 cargo fmt -- --check
 ```
+
+The `custom-protocol` feature is what switches the app from the dev server to the bundled
+frontend. `tauri build` enables it for you; a bare `cargo build --release` without it produces a
+binary that still looks for `devUrl`.
 
 ## Build the Windows installer
 
@@ -377,6 +381,8 @@ only.
 | Release workflow fails with "version does not match tag" | Bump `version` in `apps/desktop/src-tauri/tauri.conf.json` to match the tag, commit, then re-tag. |
 | Website shows "First release in progress" | Expected until the first `v*` tag publishes a release with a Windows installer asset. |
 | Cloudflare deploy step skipped | Add the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets (see [Deploy the website](#deploy-the-website-to-cloudflare-pages)). |
+| Workflow jobs fail within seconds, with no logs and no runner assigned | GitHub Actions is not available for the repository: enable Actions under **Settings → Actions → General**, and check the account's Actions minutes/billing. Private repositories consume included minutes; public repositories are free. |
+| Production binary shows "Could not connect to localhost" | It was built without the `custom-protocol` feature. Use `npm run tauri -- build` or add `--features custom-protocol`. |
 
 ## License
 
