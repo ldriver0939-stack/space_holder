@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shared:
+    name: Shared package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck --workspace @space-holder/shared
+      - name: Unit tests
+        run: npm test --workspace @space-holder/shared
+
+  website:
+    name: Website
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck --workspace @space-holder/website
+      - name: Build
+        run: npm run build --workspace @space-holder/website
+      - uses: actions/upload-artifact@v4
+        with:
+          name: website-dist
+          path: apps/website/dist
+          retention-days: 7
+
+  desktop:
+    name: Desktop app (Linux)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Tauri system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libgtk-3-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            build-essential \
+            curl wget file libssl-dev libxdo-dev
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            apps/desktop/src-tauri -> target
+            packages/scanner-core -> target
+
+      - run: npm ci
+
+      # `frontendDist` must exist before any cargo step: tauri's codegen embeds it
+      # at compile time, and a missing directory fails the build.
+      - name: Build the frontend
+        run: npm run build --workspace @space-holder/desktop
+
+      - name: Rust formatting
+        run: |
+          cargo fmt --manifest-path packages/scanner-core/Cargo.toml -- --check
+          cargo fmt --manifest-path apps/desktop/src-tauri/Cargo.toml -- --check
+
+      - name: Scanner tests
+        run: cargo test --manifest-path packages/scanner-core/Cargo.toml
+
+      - name: Clippy (scanner)
+        run: cargo clippy --manifest-path packages/scanner-core/Cargo.toml --all-targets -- -D warnings
+
+      - name: Clippy (Tauri shell)
+        run: cargo clippy --manifest-path apps/desktop/src-tauri/Cargo.toml --all-targets -- -D warnings
+
+      - name: Typecheck the frontend
+        run: npm run typecheck --workspace @space-holder/desktop
+
+      - name: Compile the desktop binary
+        run: cargo build --manifest-path apps/desktop/src-tauri/Cargo.toml

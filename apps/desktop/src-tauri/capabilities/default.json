@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Minimum permissions needed by the main window: listen to scan events, open the native folder picker and reveal a file's folder. The app never gets general filesystem access from the frontend.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:event:default",
+    "core:window:allow-set-theme",
+    "dialog:allow-open",
+    "opener:allow-reveal-item-in-dir"
+  ]
+}

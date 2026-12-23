@@ -1,0 +1,28 @@
+{
+  "name": "where-did-my-disk-space-go",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Find out what's eating your storage. React landing page plus a Tauri v2 desktop disk usage analyzer.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:website": "npm run dev --workspace @space-holder/website",
+    "dev:desktop": "npm run dev --workspace @space-holder/desktop",
+    "build:website": "npm run build --workspace @space-holder/website",
+    "build:desktop": "npm run build --workspace @space-holder/desktop",
+    "build:shared": "npm run build --workspace @space-holder/shared",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "tauri": "npm run tauri --workspace @space-holder/desktop",
+    "preview:website": "npm run preview --workspace @space-holder/website",
+    "test:rust": "cargo test --manifest-path packages/scanner-core/Cargo.toml",
+    "fmt:rust": "cargo fmt --manifest-path packages/scanner-core/Cargo.toml -- --check && cargo fmt --manifest-path apps/desktop/src-tauri/Cargo.toml -- --check",
+    "clippy:rust": "cargo clippy --manifest-path packages/scanner-core/Cargo.toml --all-targets -- -D warnings && cargo clippy --manifest-path apps/desktop/src-tauri/Cargo.toml --all-targets -- -D warnings"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
