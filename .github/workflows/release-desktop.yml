@@ -29,13 +29,13 @@ jobs:
     name: Windows installer
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.tag || github.ref }}
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - uses: dtolnay/rust-toolchain@stable
@@ -90,7 +90,7 @@ jobs:
           Copy-Item $installer.FullName "release/WhereDidMyDiskSpaceGo_x64-setup.exe"
           Get-ChildItem release
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: windows-installer
           path: release/*.exe
@@ -128,7 +128,7 @@ jobs:
             files: |
               apps/desktop/src-tauri/target/release/bundle/dmg/*.dmg
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.tag || github.ref }}
 
@@ -140,9 +140,9 @@ jobs:
             libayatana-appindicator3-dev librsvg2-dev patchelf build-essential \
             curl wget file libssl-dev libxdo-dev
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - uses: dtolnay/rust-toolchain@stable
