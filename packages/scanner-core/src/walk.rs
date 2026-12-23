@@ -186,7 +186,7 @@ pub fn scan_folder(
                     files_scanned,
                     dirs_scanned,
                     bytes_scanned,
-                    current_path: dir_path.to_string_lossy().into_owned(),
+                    current_path: display_path(&dir_path),
                 });
             }
         }
@@ -197,7 +197,7 @@ pub fn scan_folder(
         files_scanned,
         dirs_scanned,
         bytes_scanned,
-        current_path: root_path.to_string_lossy().into_owned(),
+        current_path: display_path(&root_path),
     });
 
     if cancel.load(Ordering::Relaxed) {
@@ -234,7 +234,7 @@ pub fn scan_folder(
             .collect();
         built[index] = Some(ScanNode {
             name: nodes[index].name.clone(),
-            path: nodes[index].path.to_string_lossy().into_owned(),
+            path: display_path(&nodes[index].path),
             size: sizes[index],
             own_size: nodes[index].own_size,
             direct_file_count: nodes[index].direct_files,
@@ -264,6 +264,21 @@ pub fn scan_folder(
     })
 }
 
+/// Formats a path for the UI.
+///
+/// `fs::canonicalize` returns verbatim paths on Windows (`\\?\C:\Users\...`),
+/// which would otherwise leak into every folder and file row.
+pub(crate) fn display_path(path: &Path) -> String {
+    let text = path.to_string_lossy();
+    if let Some(rest) = text.strip_prefix(r"\\?\UNC\") {
+        format!(r"\\{rest}")
+    } else if let Some(rest) = text.strip_prefix(r"\\?\") {
+        rest.to_string()
+    } else {
+        text.into_owned()
+    }
+}
+
 fn display_name(path: &Path) -> String {
     path.file_name()
         .map(|name| name.to_string_lossy().into_owned())
@@ -273,7 +288,7 @@ fn display_name(path: &Path) -> String {
 fn record_issue(issues: &mut Vec<ScanIssue>, max_issues: usize, path: &Path, message: String) {
     if issues.len() < max_issues {
         issues.push(ScanIssue {
-            path: path.to_string_lossy().into_owned(),
+            path: display_path(path),
             message,
         });
     }

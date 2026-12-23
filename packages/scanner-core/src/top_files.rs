@@ -58,14 +58,14 @@ impl TopFiles {
             .unwrap_or_default();
         let parent_dir = path
             .parent()
-            .map(|value| value.to_string_lossy().into_owned())
+            .map(crate::walk::display_path)
             .unwrap_or_default();
         let extension = extension_of(&name);
 
         let candidate = Candidate {
             file: LargestFile {
                 name,
-                path: path.to_string_lossy().into_owned(),
+                path: crate::walk::display_path(path),
                 size,
                 extension,
                 parent_dir,
